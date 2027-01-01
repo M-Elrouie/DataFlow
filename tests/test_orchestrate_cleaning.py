@@ -119,3 +119,63 @@ def test_all_cleaning_operations_with_strings(sample_df):
     assert result["name"].iloc[0] == "Alice"
     assert result["name"].iloc[1] == "Bob"
     assert pd.isna(result.loc[3, "name"])
+
+def test_outliers_only():
+    df = pd.DataFrame({
+        "age": [10, 10, 10, 10, 100],
+        "salary": [1000, 1100, 1050, 1150, 1200]
+    })
+
+    result = orchestrate_cleaning(
+        df,
+        outliers={
+            "method": "iqr",
+            "columns": ["age"],
+            "threshold": 1.5
+        }
+    )
+
+    expected = df.iloc[:4]
+
+    pd.testing.assert_frame_equal(result, expected)
+
+
+def test_outliers_zscore():
+    df = pd.DataFrame({
+        "age": [10, 10, 10, 10, 100]
+    })
+
+    result = orchestrate_cleaning(
+        df,
+        outliers={
+            "method": "z-score",
+            "columns": ["age"],
+            "threshold": 1.5
+        }
+    )
+
+    expected = df.iloc[:4]
+
+    pd.testing.assert_frame_equal(result, expected)
+
+
+def test_all_operations_with_outliers():
+    df = pd.DataFrame({
+        "name": [" Alice ", "Bob", "Charlie", "David", "Eve"],
+        "age": [20, 21, 22, 23, 100],
+        "salary": [1000, 1100, 1050, 1150, 1200]
+    })
+
+    result = orchestrate_cleaning(
+        df,
+        strings=["name"],
+        outliers={
+            "method": "iqr",
+            "columns": ["age"],
+            "threshold": 1.5
+        }
+    )
+
+    assert len(result) == 4
+    assert 100 not in result["age"].values
+    assert result["name"].iloc[0] == "Alice"    
