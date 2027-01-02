@@ -2,6 +2,8 @@ import pandas as pd
 def bin_transform(df, cols, bins, labels):
     df_copy = df.copy()
 
+    if not cols:
+        raise ValueError()
     if not len(cols) == len(bins) == len(labels):
         raise ValueError()
     
