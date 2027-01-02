@@ -113,10 +113,8 @@ def test_original_dataframe_unchanged(sample_df):
 
 
 def test_empty_columns(sample_df):
-    result = bin_transform(sample_df, [], [], [])
-
-    pd.testing.assert_frame_equal(result, sample_df)
-
+    with pytest.raises(ValueError):
+        bin_transform(sample_df, [], [], [])
 
 def test_values_outside_bins(sample_df):
     result = bin_transform(
